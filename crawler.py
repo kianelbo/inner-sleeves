@@ -3,12 +3,14 @@ import math
 import random
 import re
 import requests
+import time
 from datetime import datetime
 
 LAST_FM_API_KEY = os.getenv("LAST_FM_API_KEY")
 LASTFM_BASE_URL = "http://ws.audioscrobbler.com/2.0/"
 DEEZER_BASE_URL = "https://api.deezer.com/search/"
 MIN_LISTENERS = 500_000
+DOWNLOAD_MAX_ATTEMPTS = 3
 
 
 def _get_random_page_index(total_pages, lam=0.5):
@@ -43,8 +45,16 @@ def _get_listeners_count(album: dict):
 
 
 def download_file(url, out_path="./download"):
-    resp = requests.get(url)
-    resp.raise_for_status()
+    for attempt in range(DOWNLOAD_MAX_ATTEMPTS):
+        try:
+            resp = requests.get(url)
+            resp.raise_for_status()
+            break
+        except requests.RequestException:
+            if attempt == DOWNLOAD_MAX_ATTEMPTS - 1:
+                raise
+            time.sleep(2**attempt)
+
     ext = resp.headers.get("Content-Type", "").lower().split("/")[-1]
     fname = f"{out_path}.{ext}"
 
