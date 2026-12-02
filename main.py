@@ -10,9 +10,9 @@ logger = logging.getLogger(__name__)
 
 
 def _get_caption(listeners_count):
-    if listeners_count > 2_000_000:
+    if listeners_count > 160_000:
         return "Can you recognize\nthis iconic album?"
-    elif listeners_count < 1_000_000:
+    elif listeners_count < 15_000:
         return "Only real music nerds\nknow this album"
     return "How soon can you\nguess the album?"
 
