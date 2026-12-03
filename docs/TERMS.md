@@ -56,7 +56,7 @@ The operator reserves the right to grant individual permissions or licensing exc
 
 ## 6. Third-party services
 
-Inner Sleeves relies on external services, including Last.fm, Deezer, Google, YouTube, and GitHub.
+Inner Sleeves relies on external services, including Deezer, Google, YouTube, and GitHub.
 
 Their services are subject to their own terms, policies, and availability.
 

@@ -31,7 +31,6 @@ The channel operator can revoke the application's access at any time through the
 
 The application relies on the following services to generate videos:
 
-- **Last.fm:** Used to discover albums and retrieve album artwork.
 - **Deezer:** Used to retrieve audio previews associated with selected albums.
 - **Google / YouTube:** Used to authenticate the channel operator and upload videos and thumbnails.
 - **GitHub Actions:** Used to execute the automation and securely provide configured credentials.
