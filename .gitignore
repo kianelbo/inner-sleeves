@@ -8,6 +8,8 @@ __MACOSX/
 .env
 secret.json
 
+*.csv
+
 # media files
 *.png
 *.jpg

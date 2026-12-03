@@ -8,7 +8,7 @@ Inner Sleeves is a YouTube bot (and channel) that turns random albums into guess
 
 ## How it works
 
-1. Pick a random album from [Last.fm](https://www.last.fm/).
+1. Pick a random album from the database.
 2. Download its cover art and a track preview from [Deezer](https://www.deezer.com/).
 3. Generate a 60-second vertical video with a gradual artwork reveal, processed audio and album credits.
 4. Upload the Short to YouTube and set a randomly selected video frame as its thumbnail.
@@ -28,12 +28,14 @@ Configure the following environment variables:
 
 | Variable | Description |
 |---|---|
-| `LAST_FM_API_KEY` | Last.fm API key |
+| `DATABASE_URL` | PostgreSQL connection string for the album database |
 | `YOUTUBE_CLIENT_ID` | Google OAuth client ID |
 | `YOUTUBE_CLIENT_SECRET` | Google OAuth client secret |
 | `YOUTUBE_REFRESH_TOKEN` | YouTube OAuth refresh token |
 
 You can use `.env.sample` as a reference for the required variables. The application reads environment variables directly; it does not automatically load a `.env` file.
+
+The database contains an `albums` table with `id`, `title`, `artist`, and `is_used` columns. An album is marked as used after it's posted successfully.
 
 Then run to run locally:
 

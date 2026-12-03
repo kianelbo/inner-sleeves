@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 from time import sleep
 
-from crawler import get_random_album
+from crawler import get_random_album, mark_album_as_used
 from video_gen import create_short_video, save_random_thumbnail
 from youtube import YouTubeClient
 
@@ -53,3 +53,5 @@ if __name__ == "__main__":
     logger.info("Created thumbnail %s from %.2fs", thumbnail_path, thumbnail_time)
     client.set_thumbnail(video_id, thumbnail_path)
     logger.info("Custom thumbnail uploaded successfully!")
+
+    mark_album_as_used(album["id"])
