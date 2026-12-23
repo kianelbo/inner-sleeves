@@ -1,15 +1,14 @@
 import os
-from time import sleep
 
 import psycopg
 import requests
+from requests.adapters import HTTPAdapter, Retry
 
 DEEZER_BASE_URL = "https://api.deezer.com"
-DOWNLOAD_MAX_ATTEMPTS = 3
 
 
-def get_album_info(deezer_id):
-    response = requests.get(f"{DEEZER_BASE_URL}/album/{deezer_id}")
+def _get_album_info(session, deezer_id):
+    response = session.get(f"{DEEZER_BASE_URL}/album/{deezer_id}")
     response.raise_for_status()
     data = response.json()
 
@@ -19,16 +18,9 @@ def get_album_info(deezer_id):
     return year, listeners_count
 
 
-def download_file(url, out_path="./download"):
-    for attempt in range(DOWNLOAD_MAX_ATTEMPTS):
-        try:
-            resp = requests.get(url)
-            resp.raise_for_status()
-            break
-        except requests.RequestException:
-            if attempt == DOWNLOAD_MAX_ATTEMPTS - 1:
-                raise
-            sleep(2**attempt)
+def _download_file(session, url, out_path="./download"):
+    resp = session.get(url)
+    resp.raise_for_status()
 
     ext = resp.headers.get("Content-Type", "").lower().split("/")[-1]
     fname = f"{out_path}.{ext}"
@@ -54,13 +46,20 @@ def get_random_album():
 
     album_id, title, artist = album_row
 
+    s = requests.Session()
+    retries = Retry(total=3,
+                backoff_factor=0.2,
+                status_forcelist=[ 403, 500, 502, 503, 504 ])
+    s.mount('https://', HTTPAdapter(max_retries=retries))
+
+
     # Get cover image and preview track and album info from Deezer
-    response = requests.get(f"{DEEZER_BASE_URL}/search", params={"q": f"{artist} {title}"})
+    response = s.get(f"{DEEZER_BASE_URL}/search", params={"q": f"{artist} {title}"})
     response.raise_for_status()
     deezer_data = response.json()["data"][0]
-    preview_track_path = download_file(deezer_data["preview"])
-    cover_path = download_file(deezer_data["album"]["cover_xl"])
-    year, listeners_count = get_album_info(deezer_data["album"]["id"])
+    preview_track_path = _download_file(s, deezer_data["preview"])
+    cover_path = _download_file(s, deezer_data["album"]["cover_xl"])
+    year, listeners_count = _get_album_info(s, deezer_data["album"]["id"])
 
     return {
         "id": album_id,
